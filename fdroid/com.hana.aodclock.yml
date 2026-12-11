@@ -18,15 +18,16 @@ MaintainerNotes:
   build-tools 34.0.0. Store texts and graphics live in the upstream repo
   under fastlane/metadata. Weather uses the free Open-Meteo API by default;
   the optional OpenWeatherMap source uses the user's own API key. The app
-  has no ads, no trackers and no non-free dependencies.
+  has no ads, no trackers and no non-free dependencies. The optional
+  stocks block uses free Yahoo Finance data (no key).
 
 RepoType: git
 Repo: https://github.com/babakghl/always-on-clock.git
 
 Builds:
-  - versionName: '5.3'
-    versionCode: 8
-    commit: 7587608735138fffe365730c8d8c472e3fbe538b
+  - versionName: '5.4'
+    versionCode: 9
+    commit: e50723fe951cc65563e989201e9f3c5409ef0bc3
     build:
       - export JAVA_HOME=$(ls -d /usr/lib/jvm/java-17-openjdk-* 2>/dev/null | head -n 1)
       - export ANDROID_SDK=$$SDK$$
@@ -35,5 +36,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '5.3'
-CurrentVersionCode: 8
+CurrentVersion: '5.4'
+CurrentVersionCode: 9
