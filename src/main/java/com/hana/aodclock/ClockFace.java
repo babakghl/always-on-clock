@@ -36,7 +36,9 @@ public class ClockFace {
     private final TextView dateText;
     private final TextView batteryText;
     private final LinearLayout weatherContainer;
+    private final LinearLayout chartColumn; // vertical: chart + stocks (v5.4)
     private final WeatherChartView chartView;
+    private final StockTrendView stocksView;
     private int lastOrientation = -1; // Configuration.ORIENTATION_* last laid out for
     private boolean clockFlipped = false; // clock swapped to the other end (v5.2)
 
@@ -51,6 +53,7 @@ public class ClockFace {
     private int lastSecond = -1;
     private long lastBatteryCheckMs = 0;
     private long lastWeatherRenderAt = -1;
+    private long lastStockRenderAt = -1;
     private boolean running = false;
 
     private final Runnable tick = new Runnable() {
@@ -73,8 +76,16 @@ public class ClockFace {
         dateText = root.findViewById(R.id.dateText);
         batteryText = root.findViewById(R.id.batteryText);
         weatherContainer = root.findViewById(R.id.weatherContainer);
+        chartColumn = new LinearLayout(ctx);
+        chartColumn.setOrientation(LinearLayout.VERTICAL);
+        chartColumn.setGravity(Gravity.CENTER_HORIZONTAL);
+        chartColumn.setVisibility(View.GONE);
         chartView = new WeatherChartView(ctx);
         chartView.setVisibility(View.GONE);
+        stocksView = new StockTrendView(ctx);
+        stocksView.setVisibility(View.GONE);
+        chartColumn.addView(chartView);
+        chartColumn.addView(stocksView);
     }
 
     public static boolean isCharging(Context ctx) {
@@ -125,11 +136,13 @@ public class ClockFace {
         lastShiftMs = System.currentTimeMillis();
         lastSecond = -1;
         lastWeatherRenderAt = -1;
+        lastStockRenderAt = -1;
         lastSchedMinute = -1;
         lastAppliedBrightnessPct = -1;
         clockFlipped = false;
         applyLayoutPosition();
         renderWeather();
+        renderStocks();
     }
 
     /** Give the face the host window so schedules can drive its brightness. */
@@ -148,9 +161,10 @@ public class ClockFace {
 
     /**
      * Automatic layout (v5.1) — no manual position option:
-     * portrait: clock on top, weather in the middle, chart at the bottom;
-     * landscape: clock on the left, weather in the middle, chart on the right.
-     * The chart is only in the order when it is visible.
+     * portrait: clock on top, weather in the middle, chart/stocks at the
+     * bottom; landscape: clock on the left, weather in the middle,
+     * chart/stocks on the right. The chart column is only in the order
+     * when the chart or the stocks block is visible.
      */
     private void applyLayoutPosition() {
         boolean landscape = isLandscape();
@@ -159,7 +173,7 @@ public class ClockFace {
                 : android.content.res.Configuration.ORIENTATION_PORTRAIT;
         clockContainer.removeView(clockBlock);
         clockContainer.removeView(weatherContainer);
-        clockContainer.removeView(chartView);
+        clockContainer.removeView(chartColumn);
         float density = ctx.getResources().getDisplayMetrics().density;
         int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
 
@@ -167,38 +181,50 @@ public class ClockFace {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         LinearLayout.LayoutParams cp;
+        int chartH;
         if (landscape) {
             clockContainer.setOrientation(LinearLayout.HORIZONTAL);
             wp.leftMargin = Math.round(28 * density);
             wp.topMargin = 0;
             int chartW = Math.min(Math.round(300 * density),
                     Math.round(screenW * 0.30f));
-            cp = new LinearLayout.LayoutParams(chartW, Math.round(170 * density));
+            cp = new LinearLayout.LayoutParams(chartW,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
             cp.leftMargin = Math.round(28 * density);
             cp.topMargin = 0;
+            chartH = Math.round(170 * density);
         } else {
             clockContainer.setOrientation(LinearLayout.VERTICAL);
             wp.leftMargin = 0;
             wp.topMargin = Math.round(16 * density);
             int chartW = Math.min(Math.round(340 * density),
                     Math.round(screenW * 0.92f));
-            cp = new LinearLayout.LayoutParams(chartW, Math.round(132 * density));
+            cp = new LinearLayout.LayoutParams(chartW,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
             cp.leftMargin = 0;
             cp.topMargin = Math.round(10 * density);
+            chartH = Math.round(132 * density);
         }
         weatherContainer.setLayoutParams(wp);
-        chartView.setLayoutParams(cp);
+        chartColumn.setLayoutParams(cp);
+        chartView.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, chartH));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        sp.topMargin = Math.round(6 * density);
+        stocksView.setLayoutParams(sp);
         // Weather always stays in the middle. Normally the clock leads
         // (top in portrait, left in landscape); when flipped (burn-in move
-        // option) the clock trades ends with the chart.
+        // option) the clock trades ends with the chart column.
         if (clockFlipped) {
-            clockContainer.addView(chartView);
+            clockContainer.addView(chartColumn);
             clockContainer.addView(weatherContainer);
             clockContainer.addView(clockBlock);
         } else {
             clockContainer.addView(clockBlock);
             clockContainer.addView(weatherContainer);
-            clockContainer.addView(chartView);
+            clockContainer.addView(chartColumn);
         }
     }
 
@@ -277,6 +303,7 @@ public class ClockFace {
         } else if (second == lastSecond) {
             maybeShift();
             checkWeatherCache();
+            checkStockCache();
             return;
         }
         lastSecond = second;
@@ -311,6 +338,7 @@ public class ClockFace {
         }
 
         checkWeatherCache();
+        checkStockCache();
         maybeShift();
     }
 
@@ -318,6 +346,14 @@ public class ClockFace {
         if (Prefs.wxEnabled(ctx)
                 && WeatherStore.cacheTime(ctx) != lastWeatherRenderAt) {
             renderWeather();
+        }
+    }
+
+    /** Re-render the stocks block when its cache changed (service refresh). */
+    private void checkStockCache() {
+        if (Prefs.stockShow(ctx)
+                && StockStore.cacheTime(ctx) != lastStockRenderAt) {
+            renderStocks();
         }
     }
 
@@ -340,6 +376,7 @@ public class ClockFace {
         if (!Prefs.wxEnabled(ctx)) {
             weatherContainer.setVisibility(View.GONE);
             chartView.setVisibility(View.GONE);
+            updateChartColumnVisibility();
             return;
         }
         WeatherStore.Model m = WeatherStore.load(ctx);
@@ -347,6 +384,7 @@ public class ClockFace {
         if (m == null) {
             weatherContainer.setVisibility(View.GONE);
             chartView.setVisibility(View.GONE);
+            updateChartColumnVisibility();
             return;
         }
         weatherContainer.setVisibility(View.VISIBLE);
@@ -406,16 +444,42 @@ public class ClockFace {
             weatherContainer.addView(wxText(sb.toString(), wxColor, wxSize, tf, 4));
         }
 
-        // Simple chart (v5, own block since v5.1): temp high/low lines +
-        // precipitation bars, for the same forecast days shown above.
-        // Position comes from applyLayoutPosition(): below the weather in
-        // portrait, to the right of it in landscape.
-        if (Prefs.wxShowChart(ctx) && days > 0) {
-            chartView.setData(m.names, m.max, m.min, m.precipMm, days, wxColor);
+        // Chart (v5.4): one point every 6 hours for the same forecast
+        // days shown above. Position comes from applyLayoutPosition():
+        // below the weather in portrait, to the right of it in landscape.
+        if (Prefs.wxShowChart(ctx) && days > 0 && m.slots.length > 0) {
+            chartView.setData(m.slots, days, wxColor);
             chartView.setVisibility(View.VISIBLE);
         } else {
             chartView.setVisibility(View.GONE);
         }
+        updateChartColumnVisibility();
+    }
+
+    /** Major-stocks trends block (v5.4), under the chart in the same column. */
+    public void renderStocks() {
+        lastStockRenderAt = StockStore.cacheTime(ctx);
+        if (!Prefs.stockShow(ctx)) {
+            stocksView.setVisibility(View.GONE);
+            updateChartColumnVisibility();
+            return;
+        }
+        StockStore.Quote[] quotes = StockStore.load(ctx);
+        if (quotes.length == 0) {
+            stocksView.setVisibility(View.GONE);
+            updateChartColumnVisibility();
+            return;
+        }
+        stocksView.setData(quotes, Prefs.wxColor(ctx), Prefs.wxSize(ctx));
+        stocksView.setVisibility(View.VISIBLE);
+        updateChartColumnVisibility();
+    }
+
+    /** The chart column shows only when the chart or the stocks block does. */
+    private void updateChartColumnVisibility() {
+        boolean show = chartView.getVisibility() == View.VISIBLE
+                || stocksView.getVisibility() == View.VISIBLE;
+        chartColumn.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     private TextView wxText(String text, int color, float sizeSp, Typeface tf, int topDp) {

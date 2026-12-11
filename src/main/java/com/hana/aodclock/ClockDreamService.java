@@ -76,6 +76,9 @@ public class ClockDreamService extends DreamService {
         if (Prefs.wxEnabled(this) && WeatherStore.isStale(this)) {
             WeatherStore.refreshAsync(this, null);
         }
+        if (Prefs.stockShow(this) && StockStore.isStale(this)) {
+            StockStore.refreshAsync(this, null);
+        }
     }
 
     @Override

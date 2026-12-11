@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/github/license/babakghl/always-on-clock)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/babakghl/always-on-clock)](https://github.com/babakghl/always-on-clock/stargazers)
 
-**[⬇ Download the APK](https://github.com/babakghl/always-on-clock/releases/download/v5.3/AlwaysOnClock.apk)** — Android 8.0+ · Free · No ads · No tracking
+**[⬇ Download the APK](https://github.com/babakghl/always-on-clock/releases/download/v5.4/AlwaysOnClock.apk)** — Android 8.0+ · Free · No ads · No tracking
 
 A highly customisable always-on display (AOD) clock for Android — big readable time, date, battery and a live weather forecast, designed to sit on a nightstand or desk.
 
@@ -19,11 +19,12 @@ A highly customisable always-on display (AOD) clock for Android — big readable
 - **Weather forecast** — powered by [Open-Meteo](https://open-meteo.com) (free, no API key needed) or OpenWeatherMap (bring your own key)
   - 1–7 forecast days
   - Toggle each item: current temperature, condition, daily high, daily low, precipitation chance
-  - Location name on its own line (toggleable), the condition on its own line at forecast size, a separate font size for the current temperature, and an optional simple chart — high/low temperature lines over precipitation bars (in mm) — for the same forecast days
+  - Location name on its own line (toggleable), the condition on its own line at forecast size, a separate font size for the current temperature, and an optional chart — one temperature point every 6 hours (00/06/12/18) with precipitation bars in mm per 6-hour block — for the same forecast days
   - City search or device location, °C/°F, adjustable refresh interval
   - Icon styles: emoji, simple symbols, or none
+- **Major stocks trends** — an optional block under the chart showing the day's move and an intraday sparkline for S&P 500, Nasdaq, Dow, AAPL, MSFT, NVDA and TSLA (free Yahoo Finance data, refreshed with the weather); the symbol list is editable in Settings → Stocks
 - **Live preview** — the top of the Settings screen shows the clock and updates as you change options
-- **Categorised settings** — collapsible sections: Clock, Appearance, Weather, Display & Behaviour, Background
+- **Categorised settings** — collapsible sections: Clock, Appearance, Weather, Stocks, Display & Behaviour, Background
 - **Screen-saver mode** — set Always On Clock as your Android screen saver and it takes over when the phone idles while charging or docked — the closest an app can get to replacing the built-in AOD
 - **Charging-only mode** — the clock shows only while plugged in and exits when you unplug; Settings stay reachable any time (open the app, or use the ⚙ on the screen saver / the notification's Settings action)
 - **Background status notification** — a persistent notification shows the clock is running, with the time and current weather; it also keeps the forecast fresh
@@ -57,7 +58,7 @@ The script signs with `debug.keystore` in the project root (generated on first b
 
 | Permission | Why |
 |---|---|
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Fetching weather data |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Fetching weather and stock data |
 | `POST_NOTIFICATIONS` | The background status notification (Android 13+) |
 | `ACCESS_COARSE_LOCATION` | Only if you enable device location for weather |
 | `FOREGROUND_SERVICE` | Keeps the status notification and weather updates running |

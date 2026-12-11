@@ -738,6 +738,76 @@
 
             </LinearLayout>
 
+            <!-- ===== CATEGORY: STOCKS (v5.4) ===== -->
+            <TextView
+                android:id="@+id/secStocksHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="#161616"
+                android:padding="12dp"
+                android:text="STOCKS"
+                android:textColor="#4FC3F7"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/secStocksBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="6dp"
+                android:paddingTop="10dp"
+                android:paddingRight="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Show major stocks trends (today's move + intraday line, under the chart)"
+                        android:textColor="#F5F5F5"
+                        android:textSize="17sp" />
+
+                    <Switch
+                        android:id="@+id/swStocks"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Symbols (comma-separated)"
+                    android:textColor="#F5F5F5"
+                    android:textSize="17sp" />
+
+                <EditText
+                    android:id="@+id/etStocks"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:hint="^GSPC,^IXIC,^DJI,AAPL,MSFT,NVDA,TSLA"
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:textColor="#F5F5F5"
+                    android:textColorHint="#888888"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Free Yahoo Finance data, refreshed on the same schedule as the weather. Use ^GSPC for S&amp;P 500, ^IXIC for Nasdaq, ^DJI for Dow."
+                    android:textColor="#BDBDBD"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
             <!-- ===== CATEGORY: DISPLAY & BEHAVIOUR ===== -->
             <TextView
                 android:id="@+id/secDisplayHeader"

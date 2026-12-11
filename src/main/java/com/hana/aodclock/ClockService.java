@@ -34,6 +34,10 @@ public class ClockService extends Service {
                 WeatherStore.refreshAsync(ClockService.this,
                         () -> handler.post(() -> updateNotification()));
             }
+            // And the stocks block (v5.4)
+            if (Prefs.stockShow(ClockService.this) && StockStore.isStale(ClockService.this)) {
+                StockStore.refreshAsync(ClockService.this, null);
+            }
             handler.postDelayed(this, 20000);
         }
     };

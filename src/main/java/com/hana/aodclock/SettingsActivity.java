@@ -146,6 +146,33 @@ public class SettingsActivity extends Activity {
         bindSwitch(sp, R.id.swWxLocation, Prefs.KEY_WX_SHOW_LOCATION, Prefs.wxShowLocation(this));
         bindSwitch(sp, R.id.swWxChart, Prefs.KEY_WX_SHOW_CHART, Prefs.wxShowChart(this));
 
+        // --- Stocks (v5.4) ---
+        Switch swStocks = findViewById(R.id.swStocks);
+        swStocks.setChecked(Prefs.stockShow(this));
+        swStocks.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            sp.edit().putBoolean(Prefs.KEY_STOCK_SHOW, isChecked).apply();
+            if (isChecked && StockStore.isStale(this)) {
+                StockStore.refreshAsync(this, null);
+            }
+        });
+        android.widget.EditText etStocks = findViewById(R.id.etStocks);
+        etStocks.setText(Prefs.stockSymbolsRaw(this));
+        etStocks.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int a, int b, int c) { }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                // Save the new list and mark the cache stale so the next
+                // refresh cycle (service tick / next open) fetches it.
+                sp.edit().putString(Prefs.KEY_STOCK_SYMBOLS, s.toString())
+                        .putLong(Prefs.KEY_STOCK_CACHE_AT, 0).apply();
+            }
+        });
+
         // Data source
         Spinner spWxSource = findViewById(R.id.spWxSource);
         String[] sourceNames = {"Open-Meteo (free, no key)", "OpenWeatherMap (needs API key)"};
@@ -332,6 +359,8 @@ public class SettingsActivity extends Activity {
                 "sec_open_appearance", "APPEARANCE", true);
         setupSection(sp, R.id.secWeatherHeader, R.id.secWeatherBody,
                 "sec_open_weather", "WEATHER", false);
+        setupSection(sp, R.id.secStocksHeader, R.id.secStocksBody,
+                "sec_open_stocks", "STOCKS", false);
         setupSection(sp, R.id.secDisplayHeader, R.id.secDisplayBody,
                 "sec_open_display", "DISPLAY & BEHAVIOUR", false);
         setupSection(sp, R.id.secScheduleHeader, R.id.secScheduleBody,
@@ -721,10 +750,10 @@ public class SettingsActivity extends Activity {
             }
             pWx.addView(previewWxText(sb.toString(), wxColor, wxSize, tf));
         }
-        if (Prefs.wxShowChart(this) && days > 0) {
+        if (Prefs.wxShowChart(this) && days > 0 && m.slots.length > 0) {
             float density = getResources().getDisplayMetrics().density;
             WeatherChartView chart = new WeatherChartView(this);
-            chart.setData(m.names, m.max, m.min, m.precipMm, days, wxColor);
+            chart.setData(m.slots, days, wxColor);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                     Math.round(230 * density), Math.round(72 * density));
             cp.topMargin = Math.round(4 * density);

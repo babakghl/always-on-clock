@@ -1,0 +1,2 @@
+• The forecast chart now shows one temperature point every 6 hours (00/06/12/18) instead of one per day, with precipitation bars in mm per 6-hour block and day separators — Open-Meteo supplies the 6-hourly data; OpenWeatherMap still charts one point per day
+• New option in Settings → Stocks: show major stocks trends under the chart — today's move and an intraday sparkline for S&P 500, Nasdaq, Dow, AAPL, MSFT, NVDA and TSLA, from free Yahoo Finance data refreshed with the weather; the symbol list is editable

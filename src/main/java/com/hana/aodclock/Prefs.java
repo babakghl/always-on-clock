@@ -44,6 +44,12 @@ public class Prefs {
     public static final String KEY_WX_SHOW_LOCATION = "wx_show_location";
     public static final String KEY_WX_CURRENT_SIZE = "wx_current_size";
     public static final String KEY_WX_SHOW_CHART = "wx_show_chart";
+    // Stocks (v5.4)
+    public static final String KEY_STOCK_SHOW = "stock_show";
+    public static final String KEY_STOCK_SYMBOLS = "stock_symbols";
+    public static final String KEY_STOCK_CACHE = "stock_cache";
+    public static final String KEY_STOCK_CACHE_AT = "stock_cache_at";
+    public static final String DEFAULT_STOCK_SYMBOLS = "^GSPC,^IXIC,^DJI,AAPL,MSFT,NVDA,TSLA";
     public static final String KEY_SERVICE = "service_enabled";
     public static final String KEY_WX_CACHE = "wx_cache";
     public static final String KEY_WX_CACHE_AT = "wx_cache_at";
@@ -272,6 +278,33 @@ public class Prefs {
     /** Simple temp + precipitation chart for the forecast period. */
     public static boolean wxShowChart(Context c) {
         return sp(c).getBoolean(KEY_WX_SHOW_CHART, false);
+    }
+
+    // --- Stocks accessors (v5.4) ---
+
+    /** Show the major-stocks trends block under the chart. Default off. */
+    public static boolean stockShow(Context c) {
+        return sp(c).getBoolean(KEY_STOCK_SHOW, false);
+    }
+
+    /** Comma-separated symbols to show, e.g. "^GSPC,^IXIC,^DJI,AAPL". */
+    public static String stockSymbolsRaw(Context c) {
+        return sp(c).getString(KEY_STOCK_SYMBOLS, DEFAULT_STOCK_SYMBOLS);
+    }
+
+    /** Parsed symbol list (upper-cased, blanks dropped, at most 10). */
+    public static java.util.List<String> stockSymbols(Context c) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        for (String s : stockSymbolsRaw(c).split(",")) {
+            String t = s.trim().toUpperCase(java.util.Locale.US);
+            if (!t.isEmpty() && !out.contains(t) && out.size() < 10) out.add(t);
+        }
+        if (out.isEmpty()) out.add("^GSPC");
+        return out;
+    }
+
+    public static void setStockSymbols(Context c, String raw) {
+        sp(c).edit().putString(KEY_STOCK_SYMBOLS, raw).apply();
     }
 
     public static boolean serviceEnabled(Context c) {

@@ -61,6 +61,12 @@ public class MainActivity extends Activity {
             WeatherStore.refreshAsync(this,
                     () -> runOnUiThread(() -> face.renderWeather()));
         }
+        // Same for the stocks block (v5.4)
+        if (Prefs.stockShow(this) && !Prefs.serviceEnabled(this)
+                && StockStore.isStale(this)) {
+            StockStore.refreshAsync(this,
+                    () -> runOnUiThread(() -> face.renderStocks()));
+        }
     }
 
     @Override

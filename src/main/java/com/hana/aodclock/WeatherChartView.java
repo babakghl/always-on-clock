@@ -9,60 +9,61 @@ import android.util.TypedValue;
 import android.view.View;
 
 /**
- * Simple forecast chart (v5): one bar per day for precipitation amount
- * in millimetres (v5.3, previously chance %) with the daily high/low
- * temperature lines drawn over them, for exactly the forecast days the
- * text list is showing. Pure Canvas drawing, no libraries.
+ * Forecast chart (v5.4): one point every 6 hours (00/06/12/18) for the
+ * forecast days shown, with a single temperature line and precipitation
+ * bars showing the millimetres in each 6-hour block. Open-Meteo supplies
+ * true 6-hourly points; OpenWeatherMap falls back to one point per day
+ * (noon, daily high). Pure Canvas drawing, no libraries.
  */
 public class WeatherChartView extends View {
-    private String[] names = new String[0];
-    private double[] max = new double[0];
-    private double[] min = new double[0];
-    private double[] precipMm = new double[0]; // mm, -1 = unavailable
+    private WeatherStore.Slot[] points = new WeatherStore.Slot[0];
     private int labelColor = Color.parseColor("#B3E5FC");
 
     private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint maxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint minPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint tempPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint axisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sepPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public WeatherChartView(Context ctx) {
         super(ctx);
         float density = ctx.getResources().getDisplayMetrics().density;
         barPaint.setColor(Color.parseColor("#3D7AB8"));
         barPaint.setStyle(Paint.Style.FILL);
-        maxPaint.setColor(Color.parseColor("#FF9100"));
-        maxPaint.setStyle(Paint.Style.STROKE);
-        maxPaint.setStrokeWidth(2.2f * density);
-        maxPaint.setStrokeJoin(Paint.Join.ROUND);
-        maxPaint.setStrokeCap(Paint.Cap.ROUND);
-        minPaint.setColor(Color.parseColor("#40C4FF"));
-        minPaint.setStyle(Paint.Style.STROKE);
-        minPaint.setStrokeWidth(2.2f * density);
-        minPaint.setStrokeJoin(Paint.Join.ROUND);
-        minPaint.setStrokeCap(Paint.Cap.ROUND);
+        tempPaint.setColor(Color.parseColor("#FF9100"));
+        tempPaint.setStyle(Paint.Style.STROKE);
+        tempPaint.setStrokeWidth(2.2f * density);
+        tempPaint.setStrokeJoin(Paint.Join.ROUND);
+        tempPaint.setStrokeCap(Paint.Cap.ROUND);
         dotPaint.setStyle(Paint.Style.FILL);
         axisPaint.setColor(Color.argb(90, 255, 255, 255));
         axisPaint.setStrokeWidth(1f * density);
+        sepPaint.setColor(Color.argb(45, 255, 255, 255));
+        sepPaint.setStrokeWidth(1f * density);
         textPaint.setTextAlign(Paint.Align.CENTER);
     }
 
-    /** Supply the days to chart (already trimmed to the chosen forecast period). */
-    public void setData(String[] names, double[] max, double[] min, double[] precipMm,
-                        int days, int labelColor) {
-        int n = Math.max(0, Math.min(days, names != null ? names.length : 0));
-        this.names = new String[n];
-        this.max = new double[n];
-        this.min = new double[n];
-        this.precipMm = new double[n];
-        for (int i = 0; i < n; i++) {
-            this.names[i] = names[i];
-            this.max[i] = max[i];
-            this.min[i] = min[i];
-            this.precipMm[i] = (precipMm != null && i < precipMm.length) ? precipMm[i] : -1;
+    /**
+     * Supply the 6-hourly slots, already covering the forecast days.
+     * Only the first {@code days} days (counted by day-start slots) are kept.
+     */
+    public void setData(WeatherStore.Slot[] slots, int days, int labelColor) {
+        java.util.List<WeatherStore.Slot> kept = new java.util.ArrayList<WeatherStore.Slot>();
+        int dayCount = 0;
+        if (slots != null) {
+            for (WeatherStore.Slot s : slots) {
+                if (s == null) continue;
+                if (s.dayStart) {
+                    if (dayCount >= days) break;
+                    dayCount++;
+                }
+                // Slots before the first day-start belong to day 1.
+                if (dayCount == 0) dayCount = 1;
+                kept.add(s);
+            }
         }
+        this.points = kept.toArray(new WeatherStore.Slot[0]);
         this.labelColor = labelColor;
         invalidate();
     }
@@ -70,82 +71,115 @@ public class WeatherChartView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        int n = names.length;
+        int n = points.length;
         if (n == 0 || getWidth() == 0 || getHeight() == 0) return;
 
         float w = getWidth();
         float h = getHeight();
         float density = getResources().getDisplayMetrics().density;
         float legendH = 16 * density;
-        float labelH = 15 * density;      // day names under the plot
-        float topPad = 14 * density;      // room for high-temp labels
+        float labelH = 15 * density;      // day/hour names under the plot
+        float topPad = 14 * density;      // room for temp labels
         float plotTop = legendH + topPad;
         float plotBottom = h - labelH - 2 * density;
         float plotH = Math.max(10 * density, plotBottom - plotTop);
         float left = 6 * density;
         float right = w - 6 * density;
         float slot = (right - left) / n;
+        boolean roomy = n <= 14; // label every point only when uncrowded
 
-        // Legend: orange = high, blue = low, bar = precip %
+        // Legend
         textPaint.setColor(labelColor);
         textPaint.setTextSize(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_SP, 10, getResources().getDisplayMetrics()));
         textPaint.setTextAlign(Paint.Align.LEFT);
-        String legend = "— High   — Low   ■ Precip mm";
-        canvas.drawText(legend, left, legendH - 4 * density, textPaint);
+        canvas.drawText("— Temp   ■ Precip mm (6h)", left, legendH - 4 * density, textPaint);
         textPaint.setTextAlign(Paint.Align.CENTER);
 
         // Temperature scale
         double tMin = Double.MAX_VALUE, tMax = -Double.MAX_VALUE;
         for (int i = 0; i < n; i++) {
-            tMin = Math.min(tMin, min[i]);
-            tMax = Math.max(tMax, max[i]);
+            tMin = Math.min(tMin, points[i].temp);
+            tMax = Math.max(tMax, points[i].temp);
         }
         if (tMax - tMin < 4) { tMax += 2; tMin -= 2; }
         double pad = (tMax - tMin) * 0.12;
         tMax += pad;
         tMin -= pad;
 
-        // Precipitation bars in mm (behind the temp lines), scaled to the
-        // wettest day shown, with a 5 mm minimum scale so a mostly dry
-        // week doesn't turn one shower into a full-height bar.
+        // Precipitation bars in mm per 6h block (behind the temp line),
+        // scaled to the wettest block shown, with a 2 mm minimum scale so
+        // a mostly dry stretch doesn't turn one shower into a full bar.
         double mmMax = 0;
-        for (int i = 0; i < n; i++) mmMax = Math.max(mmMax, precipMm[i]);
-        double mmScale = Math.max(5.0, mmMax);
+        for (int i = 0; i < n; i++) mmMax = Math.max(mmMax, points[i].precipMm);
+        double mmScale = Math.max(2.0, mmMax);
         float barW = Math.min(slot * 0.52f, 30 * density);
         for (int i = 0; i < n; i++) {
-            if (precipMm[i] < 0) continue;
+            if (points[i].precipMm < 0) continue;
             float cx = left + slot * (i + 0.5f);
-            float barH = (float) (plotH * precipMm[i] / mmScale);
+            float barH = (float) (plotH * points[i].precipMm / mmScale);
             if (barH > 0.5f) {
                 canvas.drawRect(cx - barW / 2f, plotBottom - barH,
                         cx + barW / 2f, plotBottom, barPaint);
             }
-            if (precipMm[i] > 0) {
+            if (roomy && points[i].precipMm > 0) {
                 textPaint.setColor(Color.parseColor("#90CAF9"));
                 textPaint.setTextSize(TypedValue.applyDimension(
                         TypedValue.COMPLEX_UNIT_SP, 9,
                         getResources().getDisplayMetrics()));
-                canvas.drawText(formatMm(precipMm[i]), cx,
+                canvas.drawText(formatMm(points[i].precipMm), cx,
                         plotBottom - barH - 2 * density, textPaint);
+            }
+        }
+
+        // Day separators (light vertical line at each new day)
+        for (int i = 1; i < n; i++) {
+            if (points[i].dayStart) {
+                float x = left + slot * i;
+                canvas.drawLine(x, plotTop, x, plotBottom, sepPaint);
             }
         }
 
         // Baseline
         canvas.drawLine(left, plotBottom, right, plotBottom, axisPaint);
 
-        // Temp lines + points + value labels
-        drawTempLine(canvas, max, true, tMin, tMax, plotTop, plotH, left, slot, density);
-        drawTempLine(canvas, min, false, tMin, tMax, plotTop, plotH, left, slot, density);
-
-        // Day names
-        textPaint.setColor(labelColor);
+        // Temperature line + points + value labels
+        Path path = new Path();
+        for (int i = 0; i < n; i++) {
+            float x = left + slot * (i + 0.5f);
+            float y = plotTop + (float) ((tMax - points[i].temp) / (tMax - tMin)) * plotH;
+            if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+        }
+        canvas.drawPath(path, tempPaint);
         textPaint.setTextSize(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_SP, 10, getResources().getDisplayMetrics()));
         for (int i = 0; i < n; i++) {
+            float x = left + slot * (i + 0.5f);
+            float y = plotTop + (float) ((tMax - points[i].temp) / (tMax - tMin)) * plotH;
+            dotPaint.setColor(Color.parseColor("#FF9100"));
+            canvas.drawCircle(x, y, 2.6f * density, dotPaint);
+            // Value labels: every point when uncrowded, else at noon only.
+            if (roomy || points[i].hour == 12) {
+                textPaint.setColor(Color.parseColor("#FFB74D"));
+                canvas.drawText(Math.round(points[i].temp) + "°", x, y - 5 * density, textPaint);
+            }
+        }
+
+        // X labels: day name at each day start, hour at the other points
+        // (only when there is room for them).
+        textPaint.setColor(labelColor);
+        textPaint.setTextSize(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP, 10, getResources().getDisplayMetrics()));
+        boolean showHours = slot >= 26 * density;
+        for (int i = 0; i < n; i++) {
             float cx = left + slot * (i + 0.5f);
-            String name = (i == 0) ? "Today" : names[i];
-            canvas.drawText(name, cx, h - 3 * density, textPaint);
+            if (points[i].dayStart) {
+                String name = (i == 0) ? "Today" : points[i].dayName;
+                canvas.drawText(name, cx, h - 3 * density, textPaint);
+            } else if (showHours) {
+                canvas.drawText(String.format(java.util.Locale.US, "%02d", points[i].hour),
+                        cx, h - 3 * density, textPaint);
+            }
         }
     }
 
@@ -154,32 +188,5 @@ public class WeatherChartView extends View {
         if (mm >= 10) return String.valueOf(Math.round(mm));
         double r = Math.round(mm * 10) / 10.0;
         return (r == Math.floor(r)) ? String.valueOf((long) r) : String.valueOf(r);
-    }
-
-    private void drawTempLine(Canvas canvas, double[] vals, boolean isMax,
-                              double tMin, double tMax, float plotTop, float plotH,
-                              float left, float slot, float density) {
-        int n = vals.length;
-        Paint line = isMax ? maxPaint : minPaint;
-        Path path = new Path();
-        for (int i = 0; i < n; i++) {
-            float x = left + slot * (i + 0.5f);
-            float y = plotTop + (float) ((tMax - vals[i]) / (tMax - tMin)) * plotH;
-            if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
-        }
-        canvas.drawPath(path, line);
-        textPaint.setTextSize(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_SP, 10, getResources().getDisplayMetrics()));
-        for (int i = 0; i < n; i++) {
-            float x = left + slot * (i + 0.5f);
-            float y = plotTop + (float) ((tMax - vals[i]) / (tMax - tMin)) * plotH;
-            dotPaint.setColor(isMax ? Color.parseColor("#FF9100")
-                    : Color.parseColor("#40C4FF"));
-            canvas.drawCircle(x, y, 2.6f * density, dotPaint);
-            textPaint.setColor(isMax ? Color.parseColor("#FFB74D")
-                    : Color.parseColor("#81D4FA"));
-            float labelY = isMax ? y - 5 * density : y + 12 * density;
-            canvas.drawText(Math.round(vals[i]) + "°", x, labelY, textPaint);
-        }
     }
 }

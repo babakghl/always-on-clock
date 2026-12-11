@@ -71,6 +71,18 @@ public class WeatherStore {
         public double[] min = new double[0];
         public int[] pop = new int[0]; // percent, -1 = unavailable
         public double[] precipMm = new double[0]; // mm per day, -1 = unavailable
+        /** 6-hourly chart points (v5.4): 4 per forecast day (00/06/12/18). */
+        public Slot[] slots = new Slot[0];
+    }
+
+    /** One 6-hourly chart point: the temperature at that hour and the
+     * precipitation summed over the 6h block starting at that hour. */
+    public static class Slot {
+        public String dayName; // "Thu"
+        public int hour;       // 0, 6, 12, 18
+        public double temp;
+        public double precipMm; // -1 = unavailable
+        public boolean dayStart; // true for the 00:00 slot of each day
     }
 
     // ---------- cache ----------
@@ -104,6 +116,22 @@ public class WeatherStore {
                     m.precipMm[i] = d.optDouble("mm", -1);
                 }
             }
+            JSONArray slots = o.optJSONArray("slots");
+            if (slots != null) {
+                java.util.List<Slot> list = new java.util.ArrayList<Slot>();
+                for (int i = 0; i < slots.length(); i++) {
+                    JSONObject s = slots.optJSONObject(i);
+                    if (s == null) continue;
+                    Slot slot = new Slot();
+                    slot.dayName = s.optString("n", "");
+                    slot.hour = s.optInt("h", 0);
+                    slot.temp = s.optDouble("t", 0);
+                    slot.precipMm = s.optDouble("mm", -1);
+                    slot.dayStart = s.optBoolean("ds", false);
+                    list.add(slot);
+                }
+                m.slots = list.toArray(new Slot[0]);
+            }
             return m;
         } catch (Exception e) {
             return null;
@@ -125,6 +153,9 @@ public class WeatherStore {
                 JSONArray days = new JSONObject(raw).optJSONArray("days");
                 if (days != null && days.length() > 0
                         && !days.getJSONObject(0).has("mm")) return true;
+                // Caches written before v5.4 have no 6-hourly chart slots.
+                if (days != null && days.length() > 0
+                        && !new JSONObject(raw).has("slots")) return true;
             }
         } catch (Exception ignored) {
         }
@@ -176,6 +207,7 @@ public class WeatherStore {
                 + "?latitude=" + lat + "&longitude=" + lon
                 + "&current=temperature_2m,weather_code"
                 + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum"
+                + "&hourly=temperature_2m,precipitation"
                 + "&forecast_days=7&timezone=auto"
                 + (fahrenheit ? "&temperature_unit=fahrenheit" : "");
         JSONObject root = new JSONObject(httpGet(url));
@@ -214,7 +246,81 @@ public class WeatherStore {
             }
             out.put("days", days);
         }
+        // 6-hourly chart slots (v5.4) from the hourly arrays.
+        JSONArray slots = buildSlotsOpenMeteo(root);
+        if (slots != null) out.put("slots", slots);
         return out;
+    }
+
+    /**
+     * Builds the 6-hourly chart slots from an Open-Meteo response: for each
+     * forecast day, one point at 00/06/12/18 local time, with the
+     * temperature at that hour and the precipitation summed over the 6h
+     * block starting at that hour. Package-private for desktop testing.
+     * Returns null when the hourly arrays are missing.
+     */
+    static JSONArray buildSlotsOpenMeteo(JSONObject root) throws Exception {
+        JSONObject hourly = root.optJSONObject("hourly");
+        JSONObject daily = root.optJSONObject("daily");
+        if (hourly == null || daily == null) return null;
+        JSONArray hTime = hourly.optJSONArray("time");
+        JSONArray hTemp = hourly.optJSONArray("temperature_2m");
+        JSONArray hPrecip = hourly.optJSONArray("precipitation");
+        JSONArray dTime = daily.optJSONArray("time");
+        if (hTime == null || hTemp == null || dTime == null) return null;
+        // Index hourly rows by their local timestamp for a direct lookup.
+        java.util.Map<String, Integer> byTime = new java.util.HashMap<String, Integer>();
+        for (int i = 0; i < hTime.length(); i++) {
+            byTime.put(hTime.optString(i, ""), i);
+        }
+        JSONArray slots = new JSONArray();
+        int[] hours = {0, 6, 12, 18};
+        for (int d = 0; d < dTime.length(); d++) {
+            String date = dTime.optString(d, "");
+            if (date.isEmpty()) continue;
+            for (int h : hours) {
+                String key = date + "T" + String.format(Locale.US, "%02d:00", h);
+                Integer idx = byTime.get(key);
+                if (idx == null || hTemp.isNull(idx)) continue;
+                JSONObject s = new JSONObject();
+                s.put("n", dayName(date));
+                s.put("h", h);
+                s.put("t", hTemp.optDouble(idx, 0));
+                double mm = -1;
+                if (hPrecip != null) {
+                    mm = 0;
+                    for (int k = idx; k < Math.min(idx + 6, hPrecip.length()); k++) {
+                        if (!hPrecip.isNull(k)) mm += hPrecip.optDouble(k, 0);
+                    }
+                }
+                s.put("mm", mm);
+                s.put("ds", h == 0);
+                slots.put(s);
+            }
+        }
+        return slots.length() == 0 ? null : slots;
+    }
+
+    /**
+     * One chart point per day for sources without hourly data
+     * (OpenWeatherMap): noon point at the daily high, with the day's
+     * precipitation. Package-private for desktop testing.
+     */
+    static JSONArray buildSlotsDaily(JSONArray days) throws Exception {
+        if (days == null) return null;
+        JSONArray slots = new JSONArray();
+        for (int i = 0; i < days.length(); i++) {
+            JSONObject d = days.optJSONObject(i);
+            if (d == null) continue;
+            JSONObject s = new JSONObject();
+            s.put("n", d.optString("name", ""));
+            s.put("h", 12);
+            s.put("t", d.optDouble("max", 0));
+            s.put("mm", d.optDouble("mm", -1));
+            s.put("ds", true);
+            slots.put(s);
+        }
+        return slots.length() == 0 ? null : slots;
     }
 
     private static JSONObject fetchOpenWeather(double lat, double lon, boolean fahrenheit,
@@ -258,6 +364,10 @@ public class WeatherStore {
                 days.put(d);
             }
             out.put("days", days);
+            // OpenWeatherMap has no hourly data in this response, so the
+            // chart falls back to one point per day (noon, daily high).
+            JSONArray slots = buildSlotsDaily(days);
+            if (slots != null) out.put("slots", slots);
         }
         return out;
     }

@@ -9,10 +9,14 @@ CLOCK
 WEATHER
 • Forecast for 1–7 days, powered by Open-Meteo (free, no API key needed) or OpenWeatherMap (your own key)
 • Toggle each item: current temperature, condition, daily high, daily low, precipitation chance
-• Location name on its own line (toggleable), condition on its own line, a separate font size for the current temperature, and an optional chart of temperature and precipitation (mm) for the forecast days
+• Location name on its own line (toggleable), condition on its own line, a separate font size for the current temperature, and an optional chart with one temperature point every 6 hours (00/06/12/18) and precipitation in mm per 6-hour block for the forecast days
 • City search or device location
 • Celsius or Fahrenheit, adjustable refresh interval
 • Icon styles: emoji, simple symbols, or none
+
+STOCKS
+• Optional trends block under the chart: today's move and an intraday sparkline for S&P 500, Nasdaq, Dow, AAPL, MSFT, NVDA and TSLA, from free Yahoo Finance data, refreshed with the weather
+• Symbol list editable in Settings → Stocks
 
 DISPLAY & BEHAVIOUR
 • Screen-saver (Daydream) mode: set Always On Clock as your screen saver and Android starts it automatically when the phone is charging or docked — the closest an app can get to replacing the built-in always-on display
@@ -26,6 +30,6 @@ BACKGROUND
 
 SETTINGS
 • Live preview at the top of the Settings screen
-• Options grouped in collapsible categories: Clock, Appearance, Weather, Display & Behaviour, Background
+• Options grouped in collapsible categories: Clock, Appearance, Weather, Stocks, Display & Behaviour, Background
 
 No ads. No tracking. No account. Open source under the MIT license.
