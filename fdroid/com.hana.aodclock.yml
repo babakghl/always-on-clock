@@ -25,9 +25,9 @@ RepoType: git
 Repo: https://github.com/babakghl/always-on-clock.git
 
 Builds:
-  - versionName: '5.4'
-    versionCode: 9
-    commit: e50723fe951cc65563e989201e9f3c5409ef0bc3
+  - versionName: '5.5'
+    versionCode: 10
+    commit: 432c3417ec1a5cf89e82f244083a21193e20c3b4
     build:
       - export JAVA_HOME=$(ls -d /usr/lib/jvm/java-17-openjdk-* 2>/dev/null | head -n 1)
       - export ANDROID_SDK=$$SDK$$
@@ -36,5 +36,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '5.4'
-CurrentVersionCode: 9
+CurrentVersion: '5.5'
+CurrentVersionCode: 10
