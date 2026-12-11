@@ -67,6 +67,17 @@ public class MainActivity extends Activity {
             StockStore.refreshAsync(this,
                     () -> runOnUiThread(() -> face.renderStocks()));
         }
+        // And the news tickers (v5.5)
+        if (Prefs.newsFaShow(this) && !Prefs.serviceEnabled(this)
+                && NewsStore.isStale(this, true)) {
+            NewsStore.refreshAsync(this, true,
+                    () -> runOnUiThread(() -> face.renderTickers()));
+        }
+        if (Prefs.newsEnShow(this) && !Prefs.serviceEnabled(this)
+                && NewsStore.isStale(this, false)) {
+            NewsStore.refreshAsync(this, false,
+                    () -> runOnUiThread(() -> face.renderTickers()));
+        }
     }
 
     @Override

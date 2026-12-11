@@ -1,0 +1,3 @@
+• New option in Settings → News Tickers: rolling headline strips along the bottom of the screen — a Farsi ticker rolling left to right (BBC Persian or Iran International) and an English ticker rolling right to left (BBC, CNN or CBC), each with its own source picker and text size (10–40sp), in the Tahoma-style Vazirmatn font
+• Headlines come from free RSS feeds and refresh on the same schedule as the weather; the clock face sits above the ticker strip so nothing overlaps
+• Note: CNN's public RSS feeds stopped updating in 2024, so the CNN option shows old headlines

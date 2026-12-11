@@ -50,6 +50,22 @@ public class Prefs {
     public static final String KEY_STOCK_CACHE = "stock_cache";
     public static final String KEY_STOCK_CACHE_AT = "stock_cache_at";
     public static final String DEFAULT_STOCK_SYMBOLS = "^GSPC,^IXIC,^DJI,AAPL,MSFT,NVDA,TSLA";
+    // News tickers (v5.5)
+    public static final String KEY_NEWS_FA_SHOW = "news_fa_show";
+    public static final String KEY_NEWS_FA_SOURCE = "news_fa_source";
+    public static final String KEY_NEWS_FA_SIZE = "news_fa_size";
+    public static final String KEY_NEWS_EN_SHOW = "news_en_show";
+    public static final String KEY_NEWS_EN_SOURCE = "news_en_source";
+    public static final String KEY_NEWS_EN_SIZE = "news_en_size";
+    public static final String KEY_NEWS_FA_CACHE = "news_fa_cache";
+    public static final String KEY_NEWS_FA_CACHE_AT = "news_fa_cache_at";
+    public static final String KEY_NEWS_EN_CACHE = "news_en_cache";
+    public static final String KEY_NEWS_EN_CACHE_AT = "news_en_cache_at";
+    public static final String NEWS_SRC_BBC_PERSIAN = "bbc_persian";
+    public static final String NEWS_SRC_IRAN_INTL = "iran_intl";
+    public static final String NEWS_SRC_BBC = "bbc";
+    public static final String NEWS_SRC_CNN = "cnn";
+    public static final String NEWS_SRC_CBC = "cbc";
     public static final String KEY_SERVICE = "service_enabled";
     public static final String KEY_WX_CACHE = "wx_cache";
     public static final String KEY_WX_CACHE_AT = "wx_cache_at";
@@ -305,6 +321,38 @@ public class Prefs {
 
     public static void setStockSymbols(Context c, String raw) {
         sp(c).edit().putString(KEY_STOCK_SYMBOLS, raw).apply();
+    }
+
+    // --- News ticker accessors (v5.5) ---
+
+    /** Farsi (Persian) headlines ticker, rolling left to right. Default off. */
+    public static boolean newsFaShow(Context c) {
+        return sp(c).getBoolean(KEY_NEWS_FA_SHOW, false);
+    }
+
+    /** Farsi source key: bbc_persian | iran_intl. */
+    public static String newsFaSource(Context c) {
+        return sp(c).getString(KEY_NEWS_FA_SOURCE, NEWS_SRC_BBC_PERSIAN);
+    }
+
+    /** Farsi ticker text size in sp (10..40). */
+    public static int newsFaSize(Context c) {
+        return sp(c).getInt(KEY_NEWS_FA_SIZE, 16);
+    }
+
+    /** English headlines ticker, rolling right to left. Default off. */
+    public static boolean newsEnShow(Context c) {
+        return sp(c).getBoolean(KEY_NEWS_EN_SHOW, false);
+    }
+
+    /** English source key: bbc | cnn | cbc. */
+    public static String newsEnSource(Context c) {
+        return sp(c).getString(KEY_NEWS_EN_SOURCE, NEWS_SRC_BBC);
+    }
+
+    /** English ticker text size in sp (10..40). */
+    public static int newsEnSize(Context c) {
+        return sp(c).getInt(KEY_NEWS_EN_SIZE, 16);
     }
 
     public static boolean serviceEnabled(Context c) {

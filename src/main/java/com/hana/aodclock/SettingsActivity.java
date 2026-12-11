@@ -155,6 +155,116 @@ public class SettingsActivity extends Activity {
                 StockStore.refreshAsync(this, null);
             }
         });
+
+        // --- News tickers (v5.5) ---
+        Switch swNewsFa = findViewById(R.id.swNewsFa);
+        swNewsFa.setChecked(Prefs.newsFaShow(this));
+        swNewsFa.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            sp.edit().putBoolean(Prefs.KEY_NEWS_FA_SHOW, isChecked).apply();
+            if (isChecked && NewsStore.isStale(this, true)) {
+                NewsStore.refreshAsync(this, true, null);
+            }
+        });
+        Switch swNewsEn = findViewById(R.id.swNewsEn);
+        swNewsEn.setChecked(Prefs.newsEnShow(this));
+        swNewsEn.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            sp.edit().putBoolean(Prefs.KEY_NEWS_EN_SHOW, isChecked).apply();
+            if (isChecked && NewsStore.isStale(this, false)) {
+                NewsStore.refreshAsync(this, false, null);
+            }
+        });
+
+        // Farsi source spinner
+        Spinner spNewsFa = findViewById(R.id.spNewsFaSource);
+        String[] faNames = {"BBC Persian", "Iran International"};
+        String[] faValues = {Prefs.NEWS_SRC_BBC_PERSIAN, Prefs.NEWS_SRC_IRAN_INTL};
+        ArrayAdapter<String> faAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, faNames);
+        faAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spNewsFa.setAdapter(faAdapter);
+        int faSel = 0;
+        for (int i = 0; i < faValues.length; i++) {
+            if (faValues[i].equals(Prefs.newsFaSource(this))) faSel = i;
+        }
+        spNewsFa.setSelection(faSel);
+        spNewsFa.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                sp.edit().putString(Prefs.KEY_NEWS_FA_SOURCE, faValues[position])
+                        .putLong(Prefs.KEY_NEWS_FA_CACHE_AT, 0).apply();
+                if (Prefs.newsFaShow(SettingsActivity.this)) {
+                    NewsStore.refreshAsync(SettingsActivity.this, true, null);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        // English source spinner
+        Spinner spNewsEn = findViewById(R.id.spNewsEnSource);
+        String[] enNames = {"BBC", "CNN", "CBC"};
+        String[] enValues = {Prefs.NEWS_SRC_BBC, Prefs.NEWS_SRC_CNN, Prefs.NEWS_SRC_CBC};
+        ArrayAdapter<String> enAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, enNames);
+        enAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spNewsEn.setAdapter(enAdapter);
+        int enSel = 0;
+        for (int i = 0; i < enValues.length; i++) {
+            if (enValues[i].equals(Prefs.newsEnSource(this))) enSel = i;
+        }
+        spNewsEn.setSelection(enSel);
+        spNewsEn.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                sp.edit().putString(Prefs.KEY_NEWS_EN_SOURCE, enValues[position])
+                        .putLong(Prefs.KEY_NEWS_EN_CACHE_AT, 0).apply();
+                if (Prefs.newsEnShow(SettingsActivity.this)) {
+                    NewsStore.refreshAsync(SettingsActivity.this, false, null);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        // Ticker text sizes (10..40 sp)
+        TextView newsFaSizeLabel = findViewById(R.id.newsFaSizeLabel);
+        SeekBar sbNewsFaSize = findViewById(R.id.sbNewsFaSize);
+        sbNewsFaSize.setProgress(Prefs.newsFaSize(this) - 10);
+        newsFaSizeLabel.setText("Farsi text size: " + Prefs.newsFaSize(this) + "sp");
+        sbNewsFaSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                int size = progress + 10;
+                newsFaSizeLabel.setText("Farsi text size: " + size + "sp");
+                sp.edit().putInt(Prefs.KEY_NEWS_FA_SIZE, size).apply();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) { }
+        });
+        TextView newsEnSizeLabel = findViewById(R.id.newsEnSizeLabel);
+        SeekBar sbNewsEnSize = findViewById(R.id.sbNewsEnSize);
+        sbNewsEnSize.setProgress(Prefs.newsEnSize(this) - 10);
+        newsEnSizeLabel.setText("English text size: " + Prefs.newsEnSize(this) + "sp");
+        sbNewsEnSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                int size = progress + 10;
+                newsEnSizeLabel.setText("English text size: " + size + "sp");
+                sp.edit().putInt(Prefs.KEY_NEWS_EN_SIZE, size).apply();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) { }
+        });
         android.widget.EditText etStocks = findViewById(R.id.etStocks);
         etStocks.setText(Prefs.stockSymbolsRaw(this));
         etStocks.addTextChangedListener(new android.text.TextWatcher() {
@@ -361,6 +471,8 @@ public class SettingsActivity extends Activity {
                 "sec_open_weather", "WEATHER", false);
         setupSection(sp, R.id.secStocksHeader, R.id.secStocksBody,
                 "sec_open_stocks", "STOCKS", false);
+        setupSection(sp, R.id.secNewsHeader, R.id.secNewsBody,
+                "sec_open_news", "NEWS TICKERS", false);
         setupSection(sp, R.id.secDisplayHeader, R.id.secDisplayBody,
                 "sec_open_display", "DISPLAY & BEHAVIOUR", false);
         setupSection(sp, R.id.secScheduleHeader, R.id.secScheduleBody,

@@ -82,7 +82,7 @@
         android:id="@+id/settingsBtn"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
+        android:layout_gravity="top|end"
         android:alpha="0.35"
         android:padding="18dp"
         android:text="⚙"

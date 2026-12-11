@@ -39,6 +39,9 @@ public class ClockFace {
     private final LinearLayout chartColumn; // vertical: chart + stocks (v5.4)
     private final WeatherChartView chartView;
     private final StockTrendView stocksView;
+    private final LinearLayout tickerContainer; // bottom strip: news tickers (v5.5)
+    private final NewsTickerView faTicker;
+    private final NewsTickerView enTicker;
     private int lastOrientation = -1; // Configuration.ORIENTATION_* last laid out for
     private boolean clockFlipped = false; // clock swapped to the other end (v5.2)
 
@@ -54,6 +57,8 @@ public class ClockFace {
     private long lastBatteryCheckMs = 0;
     private long lastWeatherRenderAt = -1;
     private long lastStockRenderAt = -1;
+    private long lastNewsFaRenderAt = -1;
+    private long lastNewsEnRenderAt = -1;
     private boolean running = false;
 
     private final Runnable tick = new Runnable() {
@@ -86,6 +91,24 @@ public class ClockFace {
         stocksView.setVisibility(View.GONE);
         chartColumn.addView(chartView);
         chartColumn.addView(stocksView);
+        // News tickers (v5.5): a full-width strip pinned to the bottom of
+        // the screen, Farsi on top, English below. It lives outside the
+        // drifting clock container so the scrolling text never burns in.
+        tickerContainer = new LinearLayout(ctx);
+        tickerContainer.setOrientation(LinearLayout.VERTICAL);
+        tickerContainer.setVisibility(View.GONE);
+        faTicker = new NewsTickerView(ctx);
+        faTicker.setVisibility(View.GONE);
+        enTicker = new NewsTickerView(ctx);
+        enTicker.setVisibility(View.GONE);
+        tickerContainer.addView(faTicker);
+        tickerContainer.addView(enTicker);
+        android.widget.FrameLayout.LayoutParams tp =
+                new android.widget.FrameLayout.LayoutParams(
+                        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.BOTTOM);
+        ((android.view.ViewGroup) root).addView(tickerContainer, tp);
     }
 
     public static boolean isCharging(Context ctx) {
@@ -137,12 +160,15 @@ public class ClockFace {
         lastSecond = -1;
         lastWeatherRenderAt = -1;
         lastStockRenderAt = -1;
+        lastNewsFaRenderAt = -1;
+        lastNewsEnRenderAt = -1;
         lastSchedMinute = -1;
         lastAppliedBrightnessPct = -1;
         clockFlipped = false;
         applyLayoutPosition();
         renderWeather();
         renderStocks();
+        renderTickers();
     }
 
     /** Give the face the host window so schedules can drive its brightness. */
@@ -283,11 +309,15 @@ public class ClockFace {
         running = true;
         handler.removeCallbacks(tick);
         handler.post(tick);
+        faTicker.start();
+        enTicker.start();
     }
 
     public void stop() {
         running = false;
         handler.removeCallbacks(tick);
+        faTicker.stop();
+        enTicker.stop();
     }
 
     public void update() {
@@ -304,6 +334,7 @@ public class ClockFace {
             maybeShift();
             checkWeatherCache();
             checkStockCache();
+            checkNewsCache();
             return;
         }
         lastSecond = second;
@@ -339,6 +370,7 @@ public class ClockFace {
 
         checkWeatherCache();
         checkStockCache();
+        checkNewsCache();
         maybeShift();
     }
 
@@ -354,6 +386,84 @@ public class ClockFace {
         if (Prefs.stockShow(ctx)
                 && StockStore.cacheTime(ctx) != lastStockRenderAt) {
             renderStocks();
+        }
+    }
+
+    /** Re-render the news tickers when either cache changed (service refresh). */
+    private void checkNewsCache() {
+        if ((Prefs.newsFaShow(ctx)
+                && NewsStore.cacheTime(ctx, true) != lastNewsFaRenderAt)
+                || (Prefs.newsEnShow(ctx)
+                && NewsStore.cacheTime(ctx, false) != lastNewsEnRenderAt)) {
+            renderTickers();
+        }
+    }
+
+    /**
+     * News tickers (v5.5): Farsi on top rolling left to right, English
+     * below rolling right to left. Each shows only with its toggle on and
+     * headlines cached; the face is lifted above the strip so nothing
+     * overlaps.
+     */
+    public void renderTickers() {
+        lastNewsFaRenderAt = NewsStore.cacheTime(ctx, true);
+        lastNewsEnRenderAt = NewsStore.cacheTime(ctx, false);
+        int color = Prefs.wxColor(ctx);
+        boolean any = false;
+
+        if (Prefs.newsFaShow(ctx)) {
+            String text = NewsStore.tickerText(ctx, true);
+            if (text != null) {
+                faTicker.setText(text, Prefs.newsFaSize(ctx), color, true);
+                faTicker.setVisibility(View.VISIBLE);
+                if (running) faTicker.start();
+                any = true;
+            } else {
+                faTicker.setVisibility(View.GONE);
+            }
+        } else {
+            faTicker.setVisibility(View.GONE);
+        }
+
+        if (Prefs.newsEnShow(ctx)) {
+            String text = NewsStore.tickerText(ctx, false);
+            if (text != null) {
+                enTicker.setText(text, Prefs.newsEnSize(ctx), color, false);
+                enTicker.setVisibility(View.VISIBLE);
+                if (running) enTicker.start();
+                any = true;
+            } else {
+                enTicker.setVisibility(View.GONE);
+            }
+        } else {
+            enTicker.setVisibility(View.GONE);
+        }
+
+        tickerContainer.setVisibility(any ? View.VISIBLE : View.GONE);
+        updateFaceBottomMargin();
+    }
+
+    /**
+     * Keep the clock face centred in the space above the ticker strip:
+     * the strip's height becomes the clock container's bottom margin.
+     */
+    private void updateFaceBottomMargin() {
+        float density = ctx.getResources().getDisplayMetrics().density;
+        int stripH = 0;
+        if (faTicker.getVisibility() == View.VISIBLE) {
+            stripH += Math.round(Prefs.newsFaSize(ctx) * density) + Math.round(10 * density);
+        }
+        if (enTicker.getVisibility() == View.VISIBLE) {
+            stripH += Math.round(Prefs.newsEnSize(ctx) * density) + Math.round(10 * density);
+        }
+        android.view.ViewGroup.LayoutParams lp = clockContainer.getLayoutParams();
+        if (lp instanceof android.widget.FrameLayout.LayoutParams) {
+            android.widget.FrameLayout.LayoutParams flp =
+                    (android.widget.FrameLayout.LayoutParams) lp;
+            if (flp.bottomMargin != stripH) {
+                flp.bottomMargin = stripH;
+                clockContainer.setLayoutParams(flp);
+            }
         }
     }
 

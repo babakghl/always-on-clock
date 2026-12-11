@@ -808,6 +808,162 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
+            <!-- ===== CATEGORY: NEWS TICKERS (v5.5) ===== -->
+            <TextView
+                android:id="@+id/secNewsHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="#161616"
+                android:padding="12dp"
+                android:text="NEWS TICKERS"
+                android:textColor="#4FC3F7"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/secNewsBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="6dp"
+                android:paddingTop="10dp"
+                android:paddingRight="6dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Farsi ticker (rolls left to right)"
+                    android:textColor="#F5F5F5"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Show Farsi news ticker"
+                        android:textColor="#F5F5F5"
+                        android:textSize="17sp" />
+
+                    <Switch
+                        android:id="@+id/swNewsFa"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Farsi source"
+                    android:textColor="#F5F5F5"
+                    android:textSize="17sp" />
+
+                <Spinner
+                    android:id="@+id/spNewsFaSource"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+
+                <TextView
+                    android:id="@+id/newsFaSizeLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Farsi text size: 16sp"
+                    android:textColor="#F5F5F5"
+                    android:textSize="17sp" />
+
+                <SeekBar
+                    android:id="@+id/sbNewsFaSize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:max="30" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="English ticker (rolls right to left)"
+                    android:textColor="#F5F5F5"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Show English news ticker"
+                        android:textColor="#F5F5F5"
+                        android:textSize="17sp" />
+
+                    <Switch
+                        android:id="@+id/swNewsEn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="English source"
+                    android:textColor="#F5F5F5"
+                    android:textSize="17sp" />
+
+                <Spinner
+                    android:id="@+id/spNewsEnSource"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="CNN's public feed stopped updating in 2024 — it shows old headlines."
+                    android:textColor="#BDBDBD"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/newsEnSizeLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="English text size: 16sp"
+                    android:textColor="#F5F5F5"
+                    android:textSize="17sp" />
+
+                <SeekBar
+                    android:id="@+id/sbNewsEnSize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:max="30" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Both tickers use the Tahoma-style Vazirmatn font (Tahoma itself is not shipped on Android) and refresh on the same schedule as the weather."
+                    android:textColor="#BDBDBD"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
             <!-- ===== CATEGORY: DISPLAY & BEHAVIOUR ===== -->
             <TextView
                 android:id="@+id/secDisplayHeader"

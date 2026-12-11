@@ -38,6 +38,15 @@ public class ClockService extends Service {
             if (Prefs.stockShow(ClockService.this) && StockStore.isStale(ClockService.this)) {
                 StockStore.refreshAsync(ClockService.this, null);
             }
+            // And the news tickers (v5.5)
+            if (Prefs.newsFaShow(ClockService.this)
+                    && NewsStore.isStale(ClockService.this, true)) {
+                NewsStore.refreshAsync(ClockService.this, true, null);
+            }
+            if (Prefs.newsEnShow(ClockService.this)
+                    && NewsStore.isStale(ClockService.this, false)) {
+                NewsStore.refreshAsync(ClockService.this, false, null);
+            }
             handler.postDelayed(this, 20000);
         }
     };

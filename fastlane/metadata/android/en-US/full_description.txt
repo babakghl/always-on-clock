@@ -18,6 +18,13 @@ STOCKS
 • Optional trends block under the chart: today's move and an intraday sparkline for S&P 500, Nasdaq, Dow, AAPL, MSFT, NVDA and TSLA, from free Yahoo Finance data, refreshed with the weather
 • Symbol list editable in Settings → Stocks
 
+NEWS TICKERS
+• Optional headline strips along the bottom of the screen, refreshed with the weather
+• Farsi ticker rolling left to right: BBC Persian or Iran International
+• English ticker rolling right to left: BBC, CNN or CBC
+• Each ticker has its own source picker and text size (10–40sp)
+• Both use the Tahoma-style Vazirmatn font (Tahoma itself is not shipped on Android)
+
 DISPLAY & BEHAVIOUR
 • Screen-saver (Daydream) mode: set Always On Clock as your screen saver and Android starts it automatically when the phone is charging or docked — the closest an app can get to replacing the built-in always-on display
 • Charging-only mode: the clock shows only while plugged in and exits when unplugged
@@ -30,6 +37,6 @@ BACKGROUND
 
 SETTINGS
 • Live preview at the top of the Settings screen
-• Options grouped in collapsible categories: Clock, Appearance, Weather, Stocks, Display & Behaviour, Background
+• Options grouped in collapsible categories: Clock, Appearance, Weather, Stocks, News Tickers, Display & Behaviour, Background
 
 No ads. No tracking. No account. Open source under the MIT license.

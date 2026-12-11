@@ -79,6 +79,12 @@ public class ClockDreamService extends DreamService {
         if (Prefs.stockShow(this) && StockStore.isStale(this)) {
             StockStore.refreshAsync(this, null);
         }
+        if (Prefs.newsFaShow(this) && NewsStore.isStale(this, true)) {
+            NewsStore.refreshAsync(this, true, null);
+        }
+        if (Prefs.newsEnShow(this) && NewsStore.isStale(this, false)) {
+            NewsStore.refreshAsync(this, false, null);
+        }
     }
 
     @Override
