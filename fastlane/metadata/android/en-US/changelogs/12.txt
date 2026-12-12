@@ -1,0 +1,3 @@
+• News sources are now check marks: tick any number of sources and the ticker runs each selected source's headlines after the others (a ◆ marks where one source ends and the next begins); your previous single-source choice carries over as the starting tick
+• New ticker text colour picker in Settings → News Tickers
+• The clock face now sits vertically centred beside the ticker strip — no more empty band between the face and the ticker

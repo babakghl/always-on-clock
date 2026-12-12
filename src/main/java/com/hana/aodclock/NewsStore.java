@@ -95,13 +95,18 @@ public class NewsStore {
         return out;
     }
 
-    /** The single scrolling line: headlines joined with a bullet. Null if none. */
+    /** The single scrolling line: headlines joined with a bullet; a ◆
+     * marks where one source's headlines end and the next one's begin.
+     * Null if none. */
     public static String tickerText(Context ctx, boolean farsi) {
         List<String> titles = load(ctx, farsi);
         if (titles.isEmpty()) return null;
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < titles.size(); i++) {
-            if (i > 0) sb.append("   •   ");
+            if (i > 0) {
+                sb.append("◆".equals(titles.get(i)) || "◆".equals(titles.get(i - 1))
+                        ? "   " : "   •   ");
+            }
             sb.append(titles.get(i));
         }
         return sb.toString();
@@ -128,11 +133,29 @@ public class NewsStore {
         });
     }
 
-    /** Synchronous; call from a background thread only. Returns true on success. */
+    /**
+     * Synchronous; call from a background thread only. Fetches every
+     * selected source in order and joins their headlines one source
+     * after another (v5.7); a source that fails is skipped so the
+     * others still show. Returns true on success.
+     */
     public static boolean refresh(Context ctx, boolean farsi) {
         try {
-            String source = farsi ? Prefs.newsFaSource(ctx) : Prefs.newsEnSource(ctx);
-            List<String> titles = fetchHeadlines(feedUrl(source));
+            List<String> sources = farsi
+                    ? Prefs.newsFaSources(ctx) : Prefs.newsEnSources(ctx);
+            if (sources.isEmpty()) return false;
+            List<String> titles = new ArrayList<String>();
+            for (String source : sources) {
+                try {
+                    List<String> t = fetchHeadlines(feedUrl(source));
+                    if (!t.isEmpty()) {
+                        if (!titles.isEmpty()) titles.add("◆");
+                        titles.addAll(t);
+                    }
+                } catch (Exception ignored) {
+                    // one source down; the rest still show
+                }
+            }
             if (titles.isEmpty()) return false;
             JSONObject out = new JSONObject();
             JSONArray arr = new JSONArray();

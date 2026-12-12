@@ -846,6 +846,21 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Ticker text colour"
+                    android:textColor="#F5F5F5"
+                    android:textSize="17sp" />
+
+                <LinearLayout
+                    android:id="@+id/tickerColorRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
                     android:text="Farsi ticker (rolls left to right)"
                     android:textColor="#F5F5F5"
@@ -876,15 +891,16 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Farsi source"
+                    android:text="Farsi sources — tick all you want"
                     android:textColor="#F5F5F5"
                     android:textSize="17sp" />
 
-                <Spinner
-                    android:id="@+id/spNewsFaSource"
+                <LinearLayout
+                    android:id="@+id/newsFaSources"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp" />
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
 
                 <TextView
                     android:id="@+id/newsFaSizeLabel"
@@ -935,15 +951,16 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="English source"
+                    android:text="English sources — tick all you want"
                     android:textColor="#F5F5F5"
                     android:textSize="17sp" />
 
-                <Spinner
-                    android:id="@+id/spNewsEnSource"
+                <LinearLayout
+                    android:id="@+id/newsEnSources"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp" />
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
 
                 <TextView
                     android:layout_width="match_parent"

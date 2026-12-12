@@ -22,7 +22,8 @@ NEWS TICKERS
 • Optional headline strips at the top or bottom of the screen (your pick), refreshed with the weather
 • Farsi ticker rolling left to right: BBC Persian, Iran International or Euronews Persian
 • English ticker rolling right to left: BBC, CNN, CBC, Al Jazeera, The Guardian, New York Times, Sky News or NPR
-• Each ticker has its own source picker and text size (10–40sp)
+• Tick any number of sources — their headlines run one source after another
+• Each ticker has its own text size (10–40sp); ticker text colour picker included
 • Both use the Tahoma-style Vazirmatn font (Tahoma itself is not shipped on Android)
 
 DISPLAY & BEHAVIOUR

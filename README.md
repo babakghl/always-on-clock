@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/github/license/babakghl/always-on-clock)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/babakghl/always-on-clock)](https://github.com/babakghl/always-on-clock/stargazers)
 
-**[⬇ Download the APK](https://github.com/babakghl/always-on-clock/releases/download/v5.6/AlwaysOnClock.apk)** — Android 8.0+ · Free · No ads · No tracking
+**[⬇ Download the APK](https://github.com/babakghl/always-on-clock/releases/download/v5.7/AlwaysOnClock.apk)** — Android 8.0+ · Free · No ads · No tracking
 
 A highly customisable always-on display (AOD) clock for Android — big readable time, date, battery and a live weather forecast, designed to sit on a nightstand or desk.
 
@@ -23,7 +23,7 @@ A highly customisable always-on display (AOD) clock for Android — big readable
   - City search or device location, °C/°F, adjustable refresh interval
   - Icon styles: emoji, simple symbols, or none
 - **Major stocks trends** — an optional block under the chart showing the day's move and an intraday sparkline for S&P 500, Nasdaq, Dow, AAPL, MSFT, NVDA and TSLA (free Yahoo Finance data, refreshed with the weather); the symbol list is editable in Settings → Stocks
-- **Rolling news tickers** — optional headline strips at the top or bottom of the screen (your pick), refreshed with the weather: a Farsi ticker rolling left to right (BBC Persian, Iran International or Euronews Persian) and an English ticker rolling right to left (BBC, CNN, CBC, Al Jazeera, The Guardian, New York Times, Sky News or NPR), each with its own source picker and text size (10–40sp); both use the Tahoma-style Vazirmatn font (Tahoma itself is not shipped on Android)
+- **Rolling news tickers** — optional headline strips at the top or bottom of the screen (your pick), refreshed with the weather: a Farsi ticker rolling left to right (BBC Persian, Iran International or Euronews Persian) and an English ticker rolling right to left (BBC, CNN, CBC, Al Jazeera, The Guardian, New York Times, Sky News or NPR); tick any number of sources and their headlines run one source after another; each ticker has its own text size (10–40sp) and there is a ticker text colour picker; both use the Tahoma-style Vazirmatn font (Tahoma itself is not shipped on Android)
 - **Live preview** — the top of the Settings screen shows the clock and updates as you change options
 - **Categorised settings** — collapsible sections: Clock, Appearance, Weather, Stocks, News Tickers, Display & Behaviour, Background
 - **Screen-saver mode** — set Always On Clock as your Android screen saver and it takes over when the phone idles while charging or docked — the closest an app can get to replacing the built-in AOD

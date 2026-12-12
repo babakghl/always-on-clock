@@ -62,6 +62,9 @@ public class Prefs {
     public static final String KEY_NEWS_EN_CACHE = "news_en_cache";
     public static final String KEY_NEWS_EN_CACHE_AT = "news_en_cache_at";
     public static final String KEY_NEWS_POSITION = "news_position";
+    public static final String KEY_NEWS_FA_SOURCES = "news_fa_sources";
+    public static final String KEY_NEWS_EN_SOURCES = "news_en_sources";
+    public static final String KEY_NEWS_COLOR = "news_color";
     public static final String NEWS_SRC_BBC_PERSIAN = "bbc_persian";
     public static final String NEWS_SRC_IRAN_INTL = "iran_intl";
     public static final String NEWS_SRC_EURONEWS = "euronews";
@@ -365,6 +368,48 @@ public class Prefs {
     /** True when both tickers sit at the top of the screen (default: bottom). */
     public static boolean newsPositionTop(Context c) {
         return "top".equals(sp(c).getString(KEY_NEWS_POSITION, "bottom"));
+    }
+
+    /** Canonical Farsi source order (also the order headlines run in). */
+    public static final String[] NEWS_FA_SOURCE_KEYS = {
+            NEWS_SRC_BBC_PERSIAN, NEWS_SRC_IRAN_INTL, NEWS_SRC_EURONEWS};
+
+    /** Canonical English source order (also the order headlines run in). */
+    public static final String[] NEWS_EN_SOURCE_KEYS = {
+            NEWS_SRC_BBC, NEWS_SRC_CNN, NEWS_SRC_CBC, NEWS_SRC_ALJAZEERA,
+            NEWS_SRC_GUARDIAN, NEWS_SRC_NYT, NEWS_SRC_SKY, NEWS_SRC_NPR};
+
+    /**
+     * Selected Farsi sources (v5.7 multi-select). Falls back to the old
+     * single-source choice until the checkboxes are used once.
+     */
+    public static java.util.List<String> newsFaSources(Context c) {
+        return selectedSources(c, KEY_NEWS_FA_SOURCES, newsFaSource(c));
+    }
+
+    /** Selected English sources (v5.7 multi-select). */
+    public static java.util.List<String> newsEnSources(Context c) {
+        return selectedSources(c, KEY_NEWS_EN_SOURCES, newsEnSource(c));
+    }
+
+    private static java.util.List<String> selectedSources(
+            Context c, String key, String fallbackSingle) {
+        String raw = sp(c).getString(key, null);
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        if (raw == null) {
+            out.add(fallbackSingle);
+            return out;
+        }
+        for (String s : raw.split(",")) {
+            String t = s.trim();
+            if (!t.isEmpty()) out.add(t);
+        }
+        return out;
+    }
+
+    /** Ticker text colour (both tickers). Default light blue. */
+    public static int newsColor(Context c) {
+        return sp(c).getInt(KEY_NEWS_COLOR, Color.parseColor("#B3E5FC"));
     }
 
     public static boolean serviceEnabled(Context c) {

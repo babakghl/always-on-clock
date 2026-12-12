@@ -193,63 +193,20 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        // Farsi source spinner
-        Spinner spNewsFa = findViewById(R.id.spNewsFaSource);
-        String[] faNames = {"BBC Persian", "Iran International", "Euronews Persian"};
-        String[] faValues = {Prefs.NEWS_SRC_BBC_PERSIAN, Prefs.NEWS_SRC_IRAN_INTL,
-                Prefs.NEWS_SRC_EURONEWS};
-        ArrayAdapter<String> faAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, faNames);
-        faAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spNewsFa.setAdapter(faAdapter);
-        int faSel = 0;
-        for (int i = 0; i < faValues.length; i++) {
-            if (faValues[i].equals(Prefs.newsFaSource(this))) faSel = i;
-        }
-        spNewsFa.setSelection(faSel);
-        spNewsFa.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                sp.edit().putString(Prefs.KEY_NEWS_FA_SOURCE, faValues[position])
-                        .putLong(Prefs.KEY_NEWS_FA_CACHE_AT, 0).apply();
-                if (Prefs.newsFaShow(SettingsActivity.this)) {
-                    NewsStore.refreshAsync(SettingsActivity.this, true, null);
-                }
-            }
+        // Ticker text colour (both tickers)
+        buildSwatches(sp, R.id.tickerColorRow, Prefs.CLOCK_COLORS,
+                Prefs.KEY_NEWS_COLOR, Prefs.newsColor(this));
 
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) { }
-        });
+        // Source check marks (v5.7): tick any number; the ticker runs
+        // each selected source's headlines after the others.
+        buildSourceChecks(sp, R.id.newsFaSources,
+                new String[]{"BBC Persian", "Iran International", "Euronews Persian"},
+                Prefs.NEWS_FA_SOURCE_KEYS, true);
+        buildSourceChecks(sp, R.id.newsEnSources,
+                new String[]{"BBC", "CNN", "CBC", "Al Jazeera", "The Guardian",
+                        "New York Times", "Sky News", "NPR"},
+                Prefs.NEWS_EN_SOURCE_KEYS, false);
 
-        // English source spinner
-        Spinner spNewsEn = findViewById(R.id.spNewsEnSource);
-        String[] enNames = {"BBC", "CNN", "CBC", "Al Jazeera", "The Guardian",
-                "New York Times", "Sky News", "NPR"};
-        String[] enValues = {Prefs.NEWS_SRC_BBC, Prefs.NEWS_SRC_CNN, Prefs.NEWS_SRC_CBC,
-                Prefs.NEWS_SRC_ALJAZEERA, Prefs.NEWS_SRC_GUARDIAN, Prefs.NEWS_SRC_NYT,
-                Prefs.NEWS_SRC_SKY, Prefs.NEWS_SRC_NPR};
-        ArrayAdapter<String> enAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, enNames);
-        enAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spNewsEn.setAdapter(enAdapter);
-        int enSel = 0;
-        for (int i = 0; i < enValues.length; i++) {
-            if (enValues[i].equals(Prefs.newsEnSource(this))) enSel = i;
-        }
-        spNewsEn.setSelection(enSel);
-        spNewsEn.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                sp.edit().putString(Prefs.KEY_NEWS_EN_SOURCE, enValues[position])
-                        .putLong(Prefs.KEY_NEWS_EN_CACHE_AT, 0).apply();
-                if (Prefs.newsEnShow(SettingsActivity.this)) {
-                    NewsStore.refreshAsync(SettingsActivity.this, false, null);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) { }
-        });
 
         // Ticker text sizes (10..40 sp)
         TextView newsFaSizeLabel = findViewById(R.id.newsFaSizeLabel);
@@ -707,6 +664,48 @@ public class SettingsActivity extends Activity {
                 buildSwatches(sp, rowId, colors, key, color);
             });
             row.addView(swatch);
+        }
+    }
+
+    /**
+     * News source check marks (v5.7): one checkbox per source. The
+     * selection is saved in canonical order; the ticker runs each
+     * selected source's headlines after the others.
+     */
+    private void buildSourceChecks(SharedPreferences sp, int containerId,
+                                   String[] names, String[] values, boolean farsi) {
+        LinearLayout container = findViewById(containerId);
+        container.removeAllViews();
+        java.util.List<String> selected = farsi
+                ? Prefs.newsFaSources(this) : Prefs.newsEnSources(this);
+        for (int i = 0; i < names.length; i++) {
+            android.widget.CheckBox cb = new android.widget.CheckBox(this);
+            cb.setText(names[i]);
+            cb.setTextColor(Color.parseColor("#F5F5F5"));
+            cb.setTextSize(17);
+            cb.setChecked(selected.contains(values[i]));
+            final String value = values[i];
+            cb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                java.util.List<String> sel = farsi
+                        ? Prefs.newsFaSources(this) : Prefs.newsEnSources(this);
+                if (isChecked && !sel.contains(value)) sel.add(value);
+                if (!isChecked) sel.remove(value);
+                StringBuilder sb = new StringBuilder();
+                for (String v : values) {
+                    if (sel.contains(v)) {
+                        if (sb.length() > 0) sb.append(",");
+                        sb.append(v);
+                    }
+                }
+                sp.edit().putString(farsi ? Prefs.KEY_NEWS_FA_SOURCES
+                                : Prefs.KEY_NEWS_EN_SOURCES, sb.toString())
+                        .putLong(farsi ? Prefs.KEY_NEWS_FA_CACHE_AT
+                                : Prefs.KEY_NEWS_EN_CACHE_AT, 0)
+                        .apply();
+                boolean show = farsi ? Prefs.newsFaShow(this) : Prefs.newsEnShow(this);
+                if (show) NewsStore.refreshAsync(this, farsi, null);
+            });
+            container.addView(cb);
         }
     }
 

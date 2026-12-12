@@ -410,7 +410,7 @@ public class ClockFace {
     public void renderTickers() {
         lastNewsFaRenderAt = NewsStore.cacheTime(ctx, true);
         lastNewsEnRenderAt = NewsStore.cacheTime(ctx, false);
-        int color = Prefs.wxColor(ctx);
+        int color = Prefs.newsColor(ctx);
         boolean any = false;
 
         if (Prefs.newsFaShow(ctx)) {
@@ -480,9 +480,11 @@ public class ClockFace {
     }
 
     /**
-     * Keep the clock face centred in the space beside the ticker strip:
-     * the strip's height becomes the clock container's margin on the
-     * strip's side (top margin when the strip is on top, bottom otherwise).
+     * Keep the clock face vertically centred in the space beside the
+     * ticker strip. FrameLayout's centre-vertical formula shifts the
+     * child by the full margin, so the margin is half the strip height:
+     * that centres the face in the remaining space with equal gaps on
+     * both sides (no empty band between the face and the ticker).
      */
     private void updateFaceMargins() {
         float density = ctx.getResources().getDisplayMetrics().density;
@@ -494,8 +496,8 @@ public class ClockFace {
             stripH += Math.round(Prefs.newsEnSize(ctx) * density) + Math.round(10 * density);
         }
         boolean top = Prefs.newsPositionTop(ctx);
-        int topMargin = top ? stripH : 0;
-        int bottomMargin = top ? 0 : stripH;
+        int topMargin = top ? stripH / 2 : 0;
+        int bottomMargin = top ? 0 : stripH / 2;
         android.view.ViewGroup.LayoutParams lp = clockContainer.getLayoutParams();
         if (lp instanceof android.widget.FrameLayout.LayoutParams) {
             android.widget.FrameLayout.LayoutParams flp =
