@@ -157,6 +157,25 @@ public class SettingsActivity extends Activity {
         });
 
         // --- News tickers (v5.5) ---
+        // Ticker position (v5.6): top or bottom of the screen, both tickers
+        Spinner spNewsPosition = findViewById(R.id.spNewsPosition);
+        String[] posNames = {"Bottom of screen", "Top of screen"};
+        String[] posValues = {"bottom", "top"};
+        ArrayAdapter<String> posAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, posNames);
+        posAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spNewsPosition.setAdapter(posAdapter);
+        spNewsPosition.setSelection(Prefs.newsPositionTop(this) ? 1 : 0);
+        spNewsPosition.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                sp.edit().putString(Prefs.KEY_NEWS_POSITION, posValues[position]).apply();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
         Switch swNewsFa = findViewById(R.id.swNewsFa);
         swNewsFa.setChecked(Prefs.newsFaShow(this));
         swNewsFa.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -176,8 +195,9 @@ public class SettingsActivity extends Activity {
 
         // Farsi source spinner
         Spinner spNewsFa = findViewById(R.id.spNewsFaSource);
-        String[] faNames = {"BBC Persian", "Iran International"};
-        String[] faValues = {Prefs.NEWS_SRC_BBC_PERSIAN, Prefs.NEWS_SRC_IRAN_INTL};
+        String[] faNames = {"BBC Persian", "Iran International", "Euronews Persian"};
+        String[] faValues = {Prefs.NEWS_SRC_BBC_PERSIAN, Prefs.NEWS_SRC_IRAN_INTL,
+                Prefs.NEWS_SRC_EURONEWS};
         ArrayAdapter<String> faAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, faNames);
         faAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -203,8 +223,11 @@ public class SettingsActivity extends Activity {
 
         // English source spinner
         Spinner spNewsEn = findViewById(R.id.spNewsEnSource);
-        String[] enNames = {"BBC", "CNN", "CBC"};
-        String[] enValues = {Prefs.NEWS_SRC_BBC, Prefs.NEWS_SRC_CNN, Prefs.NEWS_SRC_CBC};
+        String[] enNames = {"BBC", "CNN", "CBC", "Al Jazeera", "The Guardian",
+                "New York Times", "Sky News", "NPR"};
+        String[] enValues = {Prefs.NEWS_SRC_BBC, Prefs.NEWS_SRC_CNN, Prefs.NEWS_SRC_CBC,
+                Prefs.NEWS_SRC_ALJAZEERA, Prefs.NEWS_SRC_GUARDIAN, Prefs.NEWS_SRC_NYT,
+                Prefs.NEWS_SRC_SKY, Prefs.NEWS_SRC_NPR};
         ArrayAdapter<String> enAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, enNames);
         enAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);

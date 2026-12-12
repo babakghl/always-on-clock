@@ -61,11 +61,18 @@ public class Prefs {
     public static final String KEY_NEWS_FA_CACHE_AT = "news_fa_cache_at";
     public static final String KEY_NEWS_EN_CACHE = "news_en_cache";
     public static final String KEY_NEWS_EN_CACHE_AT = "news_en_cache_at";
+    public static final String KEY_NEWS_POSITION = "news_position";
     public static final String NEWS_SRC_BBC_PERSIAN = "bbc_persian";
     public static final String NEWS_SRC_IRAN_INTL = "iran_intl";
+    public static final String NEWS_SRC_EURONEWS = "euronews";
     public static final String NEWS_SRC_BBC = "bbc";
     public static final String NEWS_SRC_CNN = "cnn";
     public static final String NEWS_SRC_CBC = "cbc";
+    public static final String NEWS_SRC_ALJAZEERA = "aljazeera";
+    public static final String NEWS_SRC_GUARDIAN = "guardian";
+    public static final String NEWS_SRC_NYT = "nyt";
+    public static final String NEWS_SRC_SKY = "sky";
+    public static final String NEWS_SRC_NPR = "npr";
     public static final String KEY_SERVICE = "service_enabled";
     public static final String KEY_WX_CACHE = "wx_cache";
     public static final String KEY_WX_CACHE_AT = "wx_cache_at";
@@ -353,6 +360,11 @@ public class Prefs {
     /** English ticker text size in sp (10..40). */
     public static int newsEnSize(Context c) {
         return sp(c).getInt(KEY_NEWS_EN_SIZE, 16);
+    }
+
+    /** True when both tickers sit at the top of the screen (default: bottom). */
+    public static boolean newsPositionTop(Context c) {
+        return "top".equals(sp(c).getString(KEY_NEWS_POSITION, "bottom"));
     }
 
     public static boolean serviceEnabled(Context c) {

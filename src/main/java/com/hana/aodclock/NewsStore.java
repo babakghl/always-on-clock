@@ -31,7 +31,9 @@ public class NewsStore {
     private static final ExecutorService EXEC = Executors.newSingleThreadExecutor();
     private static final int MAX_TITLES = 10;
 
-    /** Source key -> RSS feed URL. Verified live Dec 11, 2026. */
+    /** Source key -> RSS feed URL. Verified live Dec 11, 2026, except
+     * Euronews Persian: parsi.euronews.com would not connect from this
+     * machine at all, so its standard /rss address is used unverified. */
     public static String feedUrl(String sourceKey) {
         if (Prefs.NEWS_SRC_BBC_PERSIAN.equals(sourceKey)) {
             return "https://www.bbc.com/persian/index.xml";
@@ -39,11 +41,29 @@ public class NewsStore {
         if (Prefs.NEWS_SRC_IRAN_INTL.equals(sourceKey)) {
             return "https://www.iranintl.com/feed";
         }
+        if (Prefs.NEWS_SRC_EURONEWS.equals(sourceKey)) {
+            return "https://parsi.euronews.com/rss";
+        }
         if (Prefs.NEWS_SRC_CNN.equals(sourceKey)) {
             return "http://rss.cnn.com/rss/cnn_latest.rss";
         }
         if (Prefs.NEWS_SRC_CBC.equals(sourceKey)) {
             return "https://www.cbc.ca/webfeed/rss/rss-topstories";
+        }
+        if (Prefs.NEWS_SRC_ALJAZEERA.equals(sourceKey)) {
+            return "https://www.aljazeera.com/xml/rss/all.xml";
+        }
+        if (Prefs.NEWS_SRC_GUARDIAN.equals(sourceKey)) {
+            return "https://www.theguardian.com/world/rss";
+        }
+        if (Prefs.NEWS_SRC_NYT.equals(sourceKey)) {
+            return "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml";
+        }
+        if (Prefs.NEWS_SRC_SKY.equals(sourceKey)) {
+            return "https://feeds.skynews.com/feeds/rss/home.xml";
+        }
+        if (Prefs.NEWS_SRC_NPR.equals(sourceKey)) {
+            return "https://feeds.npr.org/1001/rss.xml";
         }
         return "https://feeds.bbci.co.uk/news/rss.xml"; // BBC (default)
     }

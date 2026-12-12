@@ -1,0 +1,4 @@
+• Farsi ticker gains a third source: Euronews Persian (parsi.euronews.com)
+• English ticker gains five more sources: Al Jazeera, The Guardian, New York Times, Sky News and NPR — eight in total with BBC, CNN and CBC
+• New option in Settings → News Tickers: ticker position — both tickers can sit at the top of the screen or the bottom (the settings gear moves to the opposite edge and the clock face centres in the remaining space)
+• Note: Euronews Persian could not be verified from here (the site would not connect from this machine), so its standard /rss address is used — if it stays empty on the phone, the feed address needs fixing

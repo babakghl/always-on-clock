@@ -19,9 +19,9 @@ STOCKS
 • Symbol list editable in Settings → Stocks
 
 NEWS TICKERS
-• Optional headline strips along the bottom of the screen, refreshed with the weather
-• Farsi ticker rolling left to right: BBC Persian or Iran International
-• English ticker rolling right to left: BBC, CNN or CBC
+• Optional headline strips at the top or bottom of the screen (your pick), refreshed with the weather
+• Farsi ticker rolling left to right: BBC Persian, Iran International or Euronews Persian
+• English ticker rolling right to left: BBC, CNN, CBC, Al Jazeera, The Guardian, New York Times, Sky News or NPR
 • Each ticker has its own source picker and text size (10–40sp)
 • Both use the Tahoma-style Vazirmatn font (Tahoma itself is not shipped on Android)
 

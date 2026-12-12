@@ -42,6 +42,7 @@ public class ClockFace {
     private final LinearLayout tickerContainer; // bottom strip: news tickers (v5.5)
     private final NewsTickerView faTicker;
     private final NewsTickerView enTicker;
+    private final View gear; // settings button; sits opposite the tickers (v5.6)
     private int lastOrientation = -1; // Configuration.ORIENTATION_* last laid out for
     private boolean clockFlipped = false; // clock swapped to the other end (v5.2)
 
@@ -109,6 +110,7 @@ public class ClockFace {
                         android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                         Gravity.BOTTOM);
         ((android.view.ViewGroup) root).addView(tickerContainer, tp);
+        gear = root.findViewById(R.id.settingsBtn);
     }
 
     public static boolean isCharging(Context ctx) {
@@ -440,14 +442,49 @@ public class ClockFace {
         }
 
         tickerContainer.setVisibility(any ? View.VISIBLE : View.GONE);
-        updateFaceBottomMargin();
+        updateTickerPosition();
+        updateFaceMargins();
     }
 
     /**
-     * Keep the clock face centred in the space above the ticker strip:
-     * the strip's height becomes the clock container's bottom margin.
+     * Ticker position (v5.6): the strip sits at the top or the bottom of
+     * the screen, as picked in Settings; the settings gear moves to the
+     * opposite edge so the strip never covers it.
      */
-    private void updateFaceBottomMargin() {
+    private void updateTickerPosition() {
+        boolean top = Prefs.newsPositionTop(ctx);
+        android.view.ViewGroup.LayoutParams lp = tickerContainer.getLayoutParams();
+        if (lp instanceof android.widget.FrameLayout.LayoutParams) {
+            android.widget.FrameLayout.LayoutParams flp =
+                    (android.widget.FrameLayout.LayoutParams) lp;
+            int gravity = top ? (Gravity.TOP) : Gravity.BOTTOM;
+            if (flp.gravity != gravity) {
+                flp.gravity = gravity;
+                tickerContainer.setLayoutParams(flp);
+            }
+        }
+        if (gear != null) {
+            android.view.ViewGroup.LayoutParams glp = gear.getLayoutParams();
+            if (glp instanceof android.widget.FrameLayout.LayoutParams) {
+                android.widget.FrameLayout.LayoutParams gflp =
+                        (android.widget.FrameLayout.LayoutParams) glp;
+                int gravity = top
+                        ? (Gravity.BOTTOM | Gravity.END)
+                        : (Gravity.TOP | Gravity.END);
+                if (gflp.gravity != gravity) {
+                    gflp.gravity = gravity;
+                    gear.setLayoutParams(gflp);
+                }
+            }
+        }
+    }
+
+    /**
+     * Keep the clock face centred in the space beside the ticker strip:
+     * the strip's height becomes the clock container's margin on the
+     * strip's side (top margin when the strip is on top, bottom otherwise).
+     */
+    private void updateFaceMargins() {
         float density = ctx.getResources().getDisplayMetrics().density;
         int stripH = 0;
         if (faTicker.getVisibility() == View.VISIBLE) {
@@ -456,12 +493,16 @@ public class ClockFace {
         if (enTicker.getVisibility() == View.VISIBLE) {
             stripH += Math.round(Prefs.newsEnSize(ctx) * density) + Math.round(10 * density);
         }
+        boolean top = Prefs.newsPositionTop(ctx);
+        int topMargin = top ? stripH : 0;
+        int bottomMargin = top ? 0 : stripH;
         android.view.ViewGroup.LayoutParams lp = clockContainer.getLayoutParams();
         if (lp instanceof android.widget.FrameLayout.LayoutParams) {
             android.widget.FrameLayout.LayoutParams flp =
                     (android.widget.FrameLayout.LayoutParams) lp;
-            if (flp.bottomMargin != stripH) {
-                flp.bottomMargin = stripH;
+            if (flp.topMargin != topMargin || flp.bottomMargin != bottomMargin) {
+                flp.topMargin = topMargin;
+                flp.bottomMargin = bottomMargin;
                 clockContainer.setLayoutParams(flp);
             }
         }
